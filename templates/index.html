@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Métodos de raíces | Bisección · Newton · Secante</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary: #7209b7;
+      --success: #4cc9f0;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --gray: #6c757d;
+      --border: #dee2e6;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --radius: 8px;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: var(--dark);
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    h1 {
+      color: var(--primary);
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+    
+    .subtitle {
+      color: var(--gray);
+      font-size: 1.1rem;
+      max-width: 700px;
+      margin: 0 auto 1.5rem;
+    }
+    
+    .card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      transition: transform 0.3s ease;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--primary);
+      margin-bottom: 1rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    
+    .card-title i {
+      font-size: 1.2rem;
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 2rem;
+    }
+    
+    @media (max-width: 992px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--dark);
+    }
+    
+    .input-group {
+      margin-bottom: 1rem;
+    }
+    
+    input, select, button {
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 1rem;
+      transition: all 0.3s;
+      width: 100%;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+    }
+    
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem;
+      margin-top: 0.5rem;
+      transition: all 0.3s;
+    }
+    
+    button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+    
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    #chart {
+      height: 420px;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: right;
+    }
+    
+    th {
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+    }
+    
+    tr:nth-child(even) {
+      background-color: #f8f9fa;
+    }
+    
+    tr:hover {
+      background-color: #e9ecef;
+    }
+    
+    .method-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+    
+    .bisection-badge {
+      background: #e9ecef;
+      color: #495057;
+    }
+    
+    .newton-badge {
+      background: #d0ebff;
+      color: #1971c2;
+    }
+    
+    .secant-badge {
+      background: #fff3bf;
+      color: #e67700;
+    }
+    
+    .result-card {
+      background: linear-gradient(135deg, #4361ee, #3a0ca3);
+      color: white;
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      margin-top: 1.5rem;
+    }
+    
+    .result-title {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .result-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    
+    .example {
+      background: #e9ecef;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .example:hover {
+      background: #dee2e6;
+    }
+    
+    .footer {
+      text-align: center;
+      margin-top: 2rem;
+      color: var(--gray);
+      font-size: 0.9rem;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 2s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Métodos Numéricos para Raíces</h1>
+      <p class="subtitle">Calcula raíces de ecuaciones no lineales utilizando métodos iterativos. Ingresa tu ecuación y parámetros para comenzar.</p>
+    </header>
+    
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-sliders-h"></i>
+            <span>Configuración del Problema</span>
+          </div>
+          
+          <div class="input-group">
+            <label for="equation">Ecuación f(x)</label>
+            <input id="equation" value="x**3 - exp(0.8*x)" placeholder="Ej: x**2 - 4" />
+            <div class="examples">
+              <div class="example" data-expr="x**3 - exp(0.8*x)">Ejemplo 1</div>
+              <div class="example" data-expr="cos(x)**2 - 0.5*x*exp(0.3*x) + 5">Ejemplo 2</div>
+              <div class="example" data-expr="3*sin(0.5*x) - 0.5*x + 2">Ejemplo 3</div>
+              <div class="example" data-expr="x**3 - x**2 * exp(-0.5*x) - 3*x + 1">Ejemplo 4</div>
+            </div>
+          </div>
+          
+          <div class="input-group">
+            <label for="method">Método</label>
+            <select id="method">
+              <option value="bisection">Bisección</option>
+              <option value="newton" selected>Newton-Raphson</option>
+              <option value="secant">Secante</option>
+            </select>
+          </div>
+          
+          <div id="params">
+            <div id="params-bisection" class="hidden">
+              <label>Intervalo [a, b]</label>
+              <div class="row">
+                <input id="a" type="number" step="any" value="1" placeholder="a" />
+                <input id="b" type="number" step="any" value="2" placeholder="b" />
+              </div>
+            </div>
+            <div id="params-newton">
+              <label>Valor inicial (x₀)</label>
+              <input id="x0" type="number" step="any" value="1.5" placeholder="x₀" />
+            </div>
+            <div id="params-secant" class="hidden">
+              <label>Semillas x₀, x₁</label>
+              <div class="row">
+                <input id="s0" type="number" step="any" value="1" placeholder="x₀" />
+                <input id="s1" type="number" step="any" value="2" placeholder="x₁" />
+              </div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="input-group">
+              <label for="tol">Tolerancia</label>
+              <input id="tol" type="number" step="any" value="0.0001" />
+            </div>
+            <div class="input-group">
+              <label for="max_iter">Máx. iteraciones</label>
+              <input id="max_iter" type="number" value="100" />
+            </div>
+          </div>
+          
+          <button id="run">
+            <i class="fas fa-play-circle"></i>
+            Ejecutar
+          </button>
+
+          <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Calculando...</p>
+          </div>
+        </div>
+        
+        <div id="result" class="result-card hidden">
+          <div class="result-title">
+            <i class="fas fa-check-circle"></i>
+            Resultado
+          </div>
+          <div class="result-value" id="root-value">-</div>
+          <div id="iterations-count"></div>
+        </div>
+      </div>
+      
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-chart-line"></i>
+            <span>Gráfica de la Función</span>
+          </div>
+          <div id="chart"></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="card-title">
+        <i class="fas fa-table"></i>
+        <span>Iteraciones</span>
+        <span id="method-badge" class="method-badge newton-badge">Newton-Raphson</span>
+      </div>
+      <table id="table">
+        <thead><tr id="thead"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    
+    <div class="footer">
+      <p>Herramienta educativa para métodos numéricos · Bisección, Newton-Raphson y Secante</p>
+    </div>
+  </div>
+
+<script>
+const methodSelect = document.getElementById('method');
+const paramsBis = document.getElementById('params-bisection');
+const paramsNew = document.getElementById('params-newton');
+const paramsSec = document.getElementById('params-secant');
+const methodBadge = document.getElementById('method-badge');
+const resultCard = document.getElementById('result');
+const rootValue = document.getElementById('root-value');
+const iterationsCount = document.getElementById('iterations-count');
+const loading = document.getElementById('loading');
+
+function updateParams() {
+  const m = methodSelect.value;
+  paramsBis.classList.toggle('hidden', m !== 'bisection');
+  paramsNew.classList.toggle('hidden', m !== 'newton');
+  paramsSec.classList.toggle('hidden', m !== 'secant');
+  
+  // Actualizar badge
+  methodBadge.textContent = m === 'bisection' ? 'Bisección' : 
+                           m === 'newton' ? 'Newton-Raphson' : 'Secante';
+  methodBadge.className = 'method-badge ' + 
+    (m === 'bisection' ? 'bisection-badge' : 
+     m === 'newton' ? 'newton-badge' : 'secant-badge');
+}
+methodSelect.addEventListener('change', updateParams);
+updateParams();
+
+// Ejemplos de ecuaciones
+document.querySelectorAll('.example').forEach(el => {
+  el.addEventListener('click', () => {
+    document.getElementById('equation').value = el.getAttribute('data-expr');
+  });
+});
+
+document.getElementById('run').addEventListener('click', async () => {
+  const equation = document.getElementById('equation').value.trim();
+  const method = methodSelect.value;
+  const tol = parseFloat(document.getElementById('tol').value);
+  const max_iter = parseInt(document.getElementById('max_iter').value);
+
+  const payload = { equation, method, tol, max_iter };
+
+  if (method === 'bisection') {
+    payload.a = parseFloat(document.getElementById('a').value);
+    payload.b = parseFloat(document.getElementById('b').value);
+  } else if (method === 'newton') {
+    payload.x0 = parseFloat(document.getElementById('x0').value);
+  } else if (method === 'secant') {
+    payload.x0 = parseFloat(document.getElementById('s0').value);
+    payload.x1 = parseFloat(document.getElementById('s1').value);
+  }
+
+  // Mostrar loading
+  loading.style.display = 'block';
+  resultCard.classList.add('hidden');
+
+  try {
+    const res = await fetch('/api/solve', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    
+    const data = await res.json();
+    
+    if (data.error) { 
+      alert("Error: " + data.error); 
+      loading.style.display = 'none';
+      return; 
+    }
+    
+    renderTable(data);
+    plotFunction(equation, data);
+    showResult(data);
+  } catch (error) {
+    alert("Error de conexión: " + error.message);
+  } finally {
+    loading.style.display = 'none';
+  }
+});
+
+function showResult(data) {
+  resultCard.classList.remove('hidden');
+  rootValue.textContent = Number(data.root).toFixed(6);
+  iterationsCount.textContent = `Convergió en ${data.iterations.length} iteraciones`;
+}
+
+function renderTable(data) {
+  const thead = document.getElementById('thead');
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  thead.innerHTML = '';
+
+  let cols = [];
+  if (data.method === 'bisection') cols = ['k', 'x', 'fx', 'error'];
+  if (data.method === 'newton')   cols = ['k', 'x', 'fx', 'dfx', 'step', 'x_next', 'error'];
+  if (data.method === 'secant')   cols = ['k', 'x_prev', 'x', 'x_next', 'fx_prev', 'fx', 'error'];
+
+  cols.forEach(c => {
+    const th = document.createElement('th'); 
+    th.textContent = c; 
+    thead.appendChild(th);
+  });
+
+  (data.iterations || []).forEach(row => {
+    const tr = document.createElement('tr');
+    cols.forEach(c => {
+      const td = document.createElement('td');
+      td.textContent = Number.isFinite(row[c]) ? Number(row[c]).toFixed(6) : row[c];
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function plotFunction(eq, data) {
+  // Rango sugerido para graficar
+  let xmin = -5, xmax = 5;
+  const root = data.root;
+  if (Number.isFinite(root)) {
+    xmin = root - 3; 
+    xmax = root + 3;
+  }
+  
+  const N = 400;
+  const xs = [];
+  const ys = [];
+  for (let i = 0; i < N; i++) {
+    const xi = xmin + (xmax - xmin) * i / (N - 1);
+    xs.push(xi);
+    ys.push(evalExpr(eq, xi));
+  }
+
+  const traces = [
+    { 
+      x: xs, 
+      y: ys, 
+      mode: 'lines', 
+      name: 'f(x)',
+      line: { color: '#4361ee', width: 3 }
+    }
+  ];
+
+  // Agrega puntos de iteraciones
+  if (data.iterations && data.iterations.length > 0) {
+    const pts = data.iterations.map(r => {
+      if (data.method === 'bisection') return r.x;
+      if (data.method === 'newton') return r.x;
+      if (data.method === 'secant') return r.x;
+      return 0;
+    });
+    const pfx = data.iterations.map(r => r.fx);
+    
+    traces.push({ 
+      x: pts, 
+      y: pfx, 
+      mode: 'markers+lines', 
+      name: 'Iteraciones',
+      marker: { size: 8, color: '#7209b7' },
+      line: { color: '#7209b7', width: 1, dash: 'dash' }
+    });
+  }
+
+  // Línea y=0
+  traces.push({ 
+    x: [xmin, xmax], 
+    y: [0, 0], 
+    mode: 'lines', 
+    name: 'y=0', 
+    line: { dash: 'dot', color: 'gray', width: 1 } 
+  });
+
+  // Raíz encontrada
+  if (Number.isFinite(root)) {
+    traces.push({
+      x: [root],
+      y: [0],
+      mode: 'markers',
+      name: 'Raíz',
+      marker: { size: 12, color: '#e63946', symbol: 'x' }
+    });
+  }
+
+  const layout = {
+    margin: { t: 20, b: 50, l: 60, r: 30 },
+    xaxis: { title: 'x', gridcolor: '#f0f0f0' },
+    yaxis: { title: 'f(x)', gridcolor: '#f0f0f0' },
+    plot_bgcolor: 'white',
+    paper_bgcolor: 'white',
+    hovermode: 'closest',
+    showlegend: true,
+    legend: { x: 0, y: 1.1, orientation: 'h' }
+  };
+
+  Plotly.newPlot('chart', traces, layout, { responsive: true });
+}
+
+// Evaluador simple en el cliente (para graficar)
+function evalExpr(expr, x) {
+  try {
+    let s = expr.replaceAll('**', '**')
+                .replaceAll('sin', 'Math.sin')
+                .replaceAll('cos', 'Math.cos')
+                .replaceAll('tan', 'Math.tan')
+                .replaceAll('exp', 'Math.exp')
+                .replaceAll('log', 'Math.log')
+                .replaceAll('sqrt', 'Math.sqrt');
+    return Function('x', `return ${s};`)(x);
+  } catch (e) {
+    return NaN;
+  }
+}
+</script>
+</body>
+</html>
